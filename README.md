@@ -105,17 +105,52 @@ Open **http://localhost:3000** in your browser.
 
 ---
 
-## Optional Production Stack (Docker + PostGIS + Redis)
+## Hosting on a Docker VPS
+
+The Compose stack runs the web app, API, PostgreSQL/PostGIS, and Redis. To deploy
+it on a VPS, install Docker Engine and the Docker Compose plugin, clone this
+repository on the server, and create a private environment file:
 
 ```bash
-docker compose up --build
+git clone https://github.com/flyinthesky491/CashSwap.git
+cd CashSwap
+cp .env.example .env
 ```
 
-Services started:
-- **PostgreSQL 16 + PostGIS** (`5432`) initialized with `database/schema.sql`
-- **Redis 7** (`6379`) for GeoHash active-listing indexing
-- **Backend API** (`4000`)
-- **Frontend PWA** (`3000`)
+Edit `.env` on the VPS. Set `JWT_SECRET` and `POSTGRES_PASSWORD` to different
+random hexadecimal values (for example, generate each with `openssl rand -hex
+32`). Hexadecimal avoids special-character issues in the PostgreSQL connection
+URL. Set `CORS_ORIGIN` to the exact public web origin, and set both
+`NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` to the public API origin. For
+example, use `https://cashswap.example.com` for the web origin and
+`https://api.cashswap.example.com` for both API values. These frontend URLs are
+baked into the image at build time, so rebuild after changing them.
+
+The app currently has **demo OTP only**; no SMS provider is integrated. With
+`DEV_OTP_MODE=true`, the API reveals generated OTPs and accepts the universal
+test code `123456`. This is for demonstrations only, not for real users or
+transactions. Setting it to `false` does not send SMS, so users cannot complete
+phone verification until an SMS provider is integrated.
+
+Start and check the stack:
+
+```bash
+docker compose up --build -d
+docker compose ps
+docker compose logs --tail=100
+```
+
+The web app and API bind only to VPS loopback ports `3000` and `4000`;
+PostgreSQL also binds to loopback, and Redis is not published to the host. Put
+a TLS reverse proxy such as Caddy or Nginx in front of the web and API ports.
+Point the web hostname to port `3000` and the API hostname to port `4000`, and
+allow HTTPS/WebSocket traffic for the API hostname. Configure DNS and the VPS
+firewall to expose only the proxy's HTTP/HTTPS ports, not the app or database
+ports. Application JSON data, PostgreSQL, and Redis use named Docker volumes;
+do not use `docker compose down -v` unless you intend to delete that data.
+
+For local Docker testing, keep the example localhost URLs in `.env`, then open
+`http://localhost:3000`. Never commit the real `.env` file.
 
 ---
 
