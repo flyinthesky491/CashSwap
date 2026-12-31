@@ -36,6 +36,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
       <body className="min-h-screen bg-[#f6f8fa] font-sans text-slate-900 antialiased">
         <AppProvider>
+          <div className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-center text-xs leading-relaxed text-amber-950">
+            <strong>Public demo only:</strong> OTP codes are displayed in-app and phone numbers are not
+            SMS-verified. Do not arrange real-money swaps or enter sensitive information.
+          </div>
           <Navbar />
           <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 md:pb-12">{children}</main>
           <ToastProvider />
