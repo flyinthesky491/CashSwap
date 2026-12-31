@@ -44,6 +44,40 @@ CashSwap/
 
 ---
 
+## Uploading to GitHub
+
+The GitHub website's file uploader limits each upload to fewer than 100 files.
+This project has 56 files outside generated dependency and build folders, so
+you do not need to split the application source into batches. Do not upload
+`node_modules/`, `backend/dist/`, or `frontend/.next/`; these are generated
+locally and are recreated by installing dependencies and building the project.
+The root `.gitignore` excludes them when you use Git, but the browser uploader
+does not apply `.gitignore` when you drag files into it.
+
+The recommended approach is to push the project with Git, which does not have
+the website uploader's 100-file limit:
+
+```powershell
+# Run from the CashSwap project folder, if the GitHub repository is empty.
+git init -b main
+git add .
+git status --short
+git commit -m "Initial CashSwap project"
+git remote add origin https://github.com/<your-username>/CashSwap.git
+git push -u origin main
+```
+
+Before committing, check `git status --short` and make sure dependency and
+build folders are not listed. If the GitHub repository already has files or
+commits, clone it first and copy the project files into that clone instead of
+initializing a separate Git history.
+
+If you prefer the website uploader, upload only the project files outside
+`node_modules/`, `backend/dist/`, and `frontend/.next/`. Then install the
+dependencies and build outputs as described below.
+
+---
+
 ## Quick Start (Zero-Setup Local Mode)
 
 Requires **Node.js v20+**. No Docker or external API keys required!
